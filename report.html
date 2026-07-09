@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Report: {{ session.job_role }} - AI Interview Agent{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <h2><i class="fa-solid fa-chart-line" style="color: var(--accent); margin-right: 12px;"></i> Performance Report</h2>
+        <div>
+            <a href="{{ url_for('report.download_pdf', session_id=session.id) }}" class="btn btn-primary"><i class="fa-solid fa-file-pdf"></i> Download PDF</a>
+        </div>
+    </div>
+    
+    <!-- Top Summary & Scores -->
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 32px;">
+        <div class="glass-card">
+            <h3 style="margin-bottom: 16px;">Candidate Profile</h3>
+            <p><strong>Role:</strong> {{ session.job_role }}</p>
+            <p><strong>Experience:</strong> {{ session.experience_level }}</p>
+            <p><strong>Date:</strong> {{ session.completed_at.strftime('%Y-%m-%d') if session.completed_at else session.created_at.strftime('%Y-%m-%d') }}</p>
+            
+            <div style="margin-top: 32px; text-align: center;">
+                <div style="width: 120px; height: 120px; border-radius: 50%; border: 8px solid var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 2rem; font-weight: bold;">
+                    {{ report.overall_score }}/10
+                </div>
+                <p style="margin-top: 12px; font-weight: 500; color: var(--text-muted);">Overall Score</p>
+            </div>
+        </div>
+        
+        <div class="glass-card">
+            <h3 style="margin-bottom: 16px;">Score Breakdown</h3>
+            
+            <!-- Technical Score -->
+            <div style="margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span>Technical Proficiency</span>
+                    <span>{{ report.technical_score }}/10</span>
+                </div>
+                <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: var(--secondary); width: {{ report.technical_score * 10 }}%;"></div>
+                </div>
+            </div>
+            
+            <!-- Communication Score -->
+            <div style="margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span>Communication Skills</span>
+                    <span>{{ report.communication_score }}/10</span>
+                </div>
+                <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: var(--accent); width: {{ report.communication_score * 10 }}%;"></div>
+                </div>
+            </div>
+            
+            <!-- Confidence Score -->
+            <div style="margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span>Confidence & Tone</span>
+                    <span>{{ report.confidence_score }}/10</span>
+                </div>
+                <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; background: var(--success); width: {{ report.confidence_score * 10 }}%;"></div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 24px;">
+                <h4 style="margin-bottom: 8px;">AI Summary</h4>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">{{ report.summary }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Feedback Breakdown -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 40px;">
+        <div class="glass-card" style="border-top: 4px solid var(--success);">
+            <h3 style="margin-bottom: 16px;"><i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Strengths</h3>
+            <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                {% for item in report.strengths %}
+                    <li style="margin-bottom: 8px;">{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div class="glass-card" style="border-top: 4px solid var(--danger);">
+            <h3 style="margin-bottom: 16px;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Weaknesses</h3>
+            <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                {% for item in report.weaknesses %}
+                    <li style="margin-bottom: 8px;">{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div class="glass-card" style="border-top: 4px solid var(--secondary);">
+            <h3 style="margin-bottom: 16px;"><i class="fa-solid fa-lightbulb" style="color: var(--secondary);"></i> Tips</h3>
+            <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                {% for item in report.tips %}
+                    <li style="margin-bottom: 8px;">{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Detailed Q&A Review -->
+    <h3 style="margin-bottom: 24px; font-size: 1.5rem;">Detailed Q&A Review</h3>
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        {% for q in questions %}
+            {% if q.answer %}
+            <div class="glass-panel" style="padding: 24px;">
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <div style="min-width: 40px; height: 40px; border-radius: 50%; background: rgba(108, 99, 255, 0.2); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        Q{{ q.question_num }}
+                    </div>
+                    <div>
+                        <p style="font-weight: 500; font-size: 1.05rem;">{{ q.question_text }}</p>
+                        <span style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 10px; color: var(--text-muted);">{{ q.question_type | upper }}</span>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: var(--radius-sm); margin-bottom: 16px; border-left: 3px solid var(--secondary);">
+                    <p style="font-size: 0.95rem;"><strong>Your Answer:</strong><br>{{ q.answer.answer_text }}</p>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-glass); padding-top: 16px;">
+                    <div style="flex: 1; padding-right: 20px;">
+                        <p style="font-size: 0.9rem; color: var(--text-muted);"><strong>AI Feedback:</strong> {{ q.answer.feedback }}</p>
+                    </div>
+                    <div style="text-align: right; min-width: 150px;">
+                        <div style="font-size: 0.85rem; color: var(--success);"><i class="fa-solid fa-star"></i> Quality: {{ q.answer.quality_score }}/10</div>
+                        <div style="font-size: 0.85rem; color: var(--secondary);"><i class="fa-solid fa-microphone"></i> Confidence: {{ q.answer.confidence_score }}/10</div>
+                    </div>
+                </div>
+                
+                {% if q.answer.sample_answer %}
+                <div style="margin-top: 16px; background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--success); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                    <p style="font-size: 0.85rem; color: #a7f3d0;"><strong>Ideal Answer Pattern:</strong> {{ q.answer.sample_answer }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Interview in Progress - AI Interview Agent{% endblock %}
+
+{% block head %}
+<style>
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: 75vh;
+        max-height: 800px;
+    }
+    
+    .chat-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-glass);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0,0,0,0.2);
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary) transparent;
+    }
+    
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    
+    .message {
+        max-width: 80%;
+        padding: 16px 20px;
+        border-radius: var(--radius-lg);
+        animation: fadeInUp 0.3s ease;
+        line-height: 1.5;
+    }
+    
+    .message.agent {
+        align-self: flex-start;
+        background: rgba(108, 99, 255, 0.15);
+        border: 1px solid rgba(108, 99, 255, 0.3);
+        border-bottom-left-radius: 4px;
+    }
+    
+    .message.user {
+        align-self: flex-end;
+        background: rgba(0, 240, 255, 0.15);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        border-bottom-right-radius: 4px;
+    }
+    
+    .chat-input-area {
+        padding: 20px;
+        border-top: 1px solid var(--border-glass);
+        background: rgba(0,0,0,0.2);
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+    
+    .input-wrapper {
+        display: flex;
+        gap: 12px;
+    }
+    
+    .input-wrapper textarea {
+        flex: 1;
+        padding: 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-glass);
+        background: rgba(0,0,0,0.4);
+        color: white;
+        font-family: var(--font-sans);
+        resize: none;
+        outline: none;
+        font-size: 1rem;
+    }
+    
+    .input-wrapper textarea:focus {
+        border-color: var(--secondary);
+        box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+    
+    .feedback-box {
+        margin-top: 12px;
+        padding: 12px 16px;
+        background: rgba(16, 185, 129, 0.1);
+        border-left: 4px solid var(--success);
+        border-radius: 4px;
+        font-size: 0.9rem;
+        display: none;
+    }
+    
+    .typing-indicator {
+        display: flex;
+        gap: 5px;
+        padding: 10px 15px;
+        background: rgba(108, 99, 255, 0.1);
+        border-radius: var(--radius-lg);
+        align-self: flex-start;
+        width: fit-content;
+        display: none;
+    }
+    
+    .typing-dot {
+        width: 8px; height: 8px;
+        background: var(--primary);
+        border-radius: 50%;
+        animation: typing 1.4s infinite ease-in-out both;
+    }
+    
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes typing {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+    
+    .recording {
+        animation: pulse-red 1.5s infinite;
+        background: var(--danger) !important;
+        border-color: var(--danger) !important;
+        color: white !important;
+    }
+    
+    @keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="glass-panel chat-container">
+        <div class="chat-header">
+            <div>
+                <h3 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-user-tie" style="color: var(--primary);"></i> 
+                    Interview: {{ session.job_role }}
+                </h3>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                    Difficulty: <span id="difficulty-badge" style="color: var(--warning); text-transform: capitalize;">{{ session.difficulty }}</span>
+                </span>
+            </div>
+            <div>
+                <button id="speaker-toggle-btn" class="btn btn-outline" style="padding: 6px 12px; margin-right: 12px; border: none; color: var(--secondary);" onclick="toggleSpeaker()" title="Toggle Voice">
+                    <i class="fa-solid fa-volume-up" id="speaker-icon"></i>
+                </button>
+                <span id="question-counter" style="background: rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; margin-right: 12px;">Q: 1/10</span>
+                <button id="end-interview-btn" class="btn btn-outline" style="padding: 6px 16px; border-color: var(--danger); color: var(--danger);" onclick="endInterview()">End Now</button>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div style="padding: 10px 20px 0 20px; background: rgba(0,0,0,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.8rem; color:var(--text-muted);">Interview Progress</span>
+                <span id="timer-display" style="font-size:0.85rem; font-weight:600; color:var(--text-muted); font-variant-numeric: tabular-nums;">00:00</span>
+            </div>
+            <div style="width:100%; background:rgba(255,255,255,0.1); height:6px; border-radius:3px; overflow:hidden;">
+                <div id="progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--primary), var(--secondary)); transition:width 0.6s ease;" aria-valuenow="0"></div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <!-- Messages will be injected here by JS -->
+            <div class="message agent placeholder-msg" style="opacity: 0.8;">
+                <em><i class="fa-solid fa-circle-notch fa-spin" style="margin-right:8px;"></i>Agent is preparing your first question...</em>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator" style="margin: 0 24px 10px 24px;">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+        
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <button id="mic-btn" class="btn btn-outline" style="padding: 0 20px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border-color: var(--primary); color: var(--primary);" onclick="toggleMic()" disabled title="Start/Stop Recording">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+                <textarea id="answer-input" rows="3" placeholder="Type your answer here or click the microphone to speak..." disabled></textarea>
+                <button id="send-btn" class="btn btn-primary" style="padding: 0 24px; display: flex; align-items: center; justify-content: center;" onclick="submitAnswer()" disabled>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <div id="mic-status" style="font-size: 0.8rem; color: var(--danger); text-align: center; margin-top: 8px; display: none; font-weight: bold;">
+                <i class="fa-solid fa-circle-dot fade-in-up"></i> Listening... Speak now.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data payload for JS -->
+<script>
+    const SESSION_ID = "{{ session.id }}";
+    const NEXT_URL = "{{ url_for('interview.next_question') }}";
+    const ANSWER_URL = "{{ url_for('interview.submit_answer') }}";
+    const END_URL = "{{ url_for('interview.end_session', session_id=session.id) }}";
+</script>
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

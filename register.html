@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Register - AI Interview Agent{% endblock %}
+
+{% block content %}
+<div class="container" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+    <div class="glass-card fade-in-up" style="max-width: 450px; width: 100%;">
+        <h2 style="text-align: center; margin-bottom: 24px; font-size: 2rem;">Create Account</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 32px;">Start your journey to interview mastery.</p>
+        
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div style="margin-bottom: 20px;">
+                <label for="username" style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-muted);">Username</label>
+                <input type="text" id="username" name="username" required
+                    style="width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: rgba(0,0,0,0.2); color: white; font-family: var(--font-sans); outline: none; transition: border-color 0.3s;">
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label for="email" style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-muted);">Email Address</label>
+                <input type="email" id="email" name="email" required
+                    style="width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: rgba(0,0,0,0.2); color: white; font-family: var(--font-sans); outline: none; transition: border-color 0.3s;">
+            </div>
+            
+            <div style="margin-bottom: 32px;">
+                <label for="password" style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-muted);">Password</label>
+                <input type="password" id="password" name="password" required minlength="6"
+                    style="width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: rgba(0,0,0,0.2); color: white; font-family: var(--font-sans); outline: none; transition: border-color 0.3s;">
+                <small style="color: var(--text-muted); display: block; margin-top: 6px;">Must be at least 6 characters.</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 14px;">Sign Up</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 24px; color: var(--text-muted);">
+            Already have an account? <a href="{{ url_for('auth.login') }}" style="color: var(--primary); font-weight: 600;">Log In</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

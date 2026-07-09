@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AI Interview Agent{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="hero">
+        <div class="hero-content fade-in-up">
+            <h1 class="hero-title">Ace Your Next Interview with <span>Agentic AI</span></h1>
+            <p class="hero-text">
+                Experience a dynamic, adaptive mock interview driven by an advanced AI agent. 
+                It analyzes your answers in real-time, adjusts the difficulty, and provides comprehensive feedback to help you land your dream job.
+            </p>
+            
+            <div class="hero-actions">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('interview.setup') }}" class="btn btn-primary" style="font-size: 1.1rem; padding: 16px 32px;">
+                        <i class="fa-solid fa-rocket"></i> Start New Interview
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="font-size: 1.1rem; padding: 16px 32px;">
+                        Create Free Account
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline" style="font-size: 1.1rem; padding: 16px 32px; margin-left: 16px;">
+                        Log In
+                    </a>
+                {% endif %}
+            </div>
+            
+            <div class="features-list" style="margin-top: 40px; display: flex; gap: 20px;">
+                <div class="feature-item" style="display: flex; align-items: center; gap: 10px; color: var(--text-muted);">
+                    <i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Adaptive Difficulty
+                </div>
+                <div class="feature-item" style="display: flex; align-items: center; gap: 10px; color: var(--text-muted);">
+                    <i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Real-time Feedback
+                </div>
+                <div class="feature-item" style="display: flex; align-items: center; gap: 10px; color: var(--text-muted);">
+                    <i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Detailed Reports
+                </div>
+            </div>
+        </div>
+        
+        <div class="hero-visual fade-in-up delay-200">
+            <div class="orb-container">
+                <div class="orb"></div>
+                <div class="orb-core">
+                    <i class="fa-solid fa-robot" style="font-size: 80px; color: white; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.9;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="how-it-works" style="margin-top: 80px; text-align: center;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 40px;">How It Works</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+            <div class="glass-card fade-in-up delay-100">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(108, 99, 255, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; font-size: 24px; color: var(--primary);">1</div>
+                <h3 style="margin-bottom: 15px;">Set Your Profile</h3>
+                <p style="color: var(--text-muted);">Define the job role, required skills, and your experience level. The AI customizes the interview context specifically for you.</p>
+            </div>
+            
+            <div class="glass-card fade-in-up delay-200">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(0, 240, 255, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; font-size: 24px; color: var(--secondary);">2</div>
+                <h3 style="margin-bottom: 15px;">Interactive Chat</h3>
+                <p style="color: var(--text-muted);">Engage in a dynamic Q&A. The AI evaluates your answers on the fly and adjusts subsequent questions to test your limits.</p>
+            </div>
+            
+            <div class="glass-card fade-in-up delay-300">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 46, 147, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; font-size: 24px; color: var(--accent);">3</div>
+                <h3 style="margin-bottom: 15px;">Actionable Report</h3>
+                <p style="color: var(--text-muted);">Receive a comprehensive performance report with scores, strengths, weaknesses, and a downloadable PDF.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

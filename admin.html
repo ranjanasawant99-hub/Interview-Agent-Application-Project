@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - AI Interview Agent{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <h2><i class="fa-solid fa-shield-halved" style="color: var(--danger); margin-right: 12px;"></i> System Dashboard</h2>
+    </div>
+
+    <!-- Overview Stats -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px;">
+        <div class="glass-card" style="text-align: center;">
+            <i class="fa-solid fa-users" style="font-size: 32px; color: var(--primary); margin-bottom: 16px;"></i>
+            <h3>{{ stats.total_users }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Total Users</p>
+        </div>
+        <div class="glass-card" style="text-align: center;">
+            <i class="fa-solid fa-comments" style="font-size: 32px; color: var(--secondary); margin-bottom: 16px;"></i>
+            <h3>{{ stats.total_sessions }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Total Interviews</p>
+        </div>
+        <div class="glass-card" style="text-align: center;">
+            <i class="fa-solid fa-check-double" style="font-size: 32px; color: var(--success); margin-bottom: 16px;"></i>
+            <h3>{{ stats.completed }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Completed</p>
+        </div>
+        <div class="glass-card" style="text-align: center;">
+            <i class="fa-solid fa-star" style="font-size: 32px; color: var(--warning); margin-bottom: 16px;"></i>
+            <h3>{{ stats.avg_score }}/10</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Global Avg Score</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <!-- Recent Sessions Table -->
+        <div class="glass-panel" style="padding: 24px;">
+            <h3 style="margin-bottom: 20px;">Recent Interview Sessions</h3>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-glass);">
+                            <th style="padding: 12px 8px; color: var(--text-muted); font-weight: 500;">User ID</th>
+                            <th style="padding: 12px 8px; color: var(--text-muted); font-weight: 500;">Role</th>
+                            <th style="padding: 12px 8px; color: var(--text-muted); font-weight: 500;">Status</th>
+                            <th style="padding: 12px 8px; color: var(--text-muted); font-weight: 500;">Date</th>
+                            <th style="padding: 12px 8px; color: var(--text-muted); font-weight: 500;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in recent_sessions %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td style="padding: 12px 8px;">User #{{ session.user_id }}</td>
+                            <td style="padding: 12px 8px;">{{ session.job_role }}</td>
+                            <td style="padding: 12px 8px;">
+                                {% if session.status == 'completed' %}
+                                    <span style="color: var(--success);"><i class="fa-solid fa-circle-check"></i> Completed</span>
+                                {% else %}
+                                    <span style="color: var(--warning);"><i class="fa-solid fa-spinner fa-spin"></i> Active</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px 8px;">{{ session.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td style="padding: 12px 8px;">
+                                {% if session.status == 'completed' %}
+                                    <a href="{{ url_for('report.view', session_id=session.id) }}" style="color: var(--secondary); font-size: 0.9rem;">View Report</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users List -->
+        <div class="glass-panel" style="padding: 24px;">
+            <h3 style="margin-bottom: 20px;">Registered Users</h3>
+            <ul style="list-style: none; padding: 0;">
+                {% for user in users[:10] %}
+                <li style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 500;">{{ user.username }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{ user.email }}</div>
+                    </div>
+                    {% if user.is_admin %}
+                        <span style="background: rgba(239, 68, 68, 0.2); color: var(--danger); padding: 2px 8px; border-radius: 10px; font-size: 0.75rem;">Admin</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

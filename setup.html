@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Setup Interview - AI Interview Agent{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <div class="glass-card fade-in-up">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <i class="fa-solid fa-sliders" style="font-size: 40px; color: var(--secondary); margin-bottom: 16px;"></i>
+            <h2>Configure Your Interview</h2>
+            <p style="color: var(--text-muted);">Provide the details so the AI can tailor the questions to your specific profile.</p>
+        </div>
+        
+        <form id="setup-form" onsubmit="startInterview(event)">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <!-- Job Role -->
+                <div style="grid-column: span 2;">
+                    <label for="job_role" style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-main);">Target Job Role <span style="color: var(--danger);">*</span></label>
+                    <input type="text" id="job_role" name="job_role" required placeholder="e.g. Senior Software Engineer"
+                        style="width: 100%; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: rgba(0,0,0,0.3); color: white; font-family: var(--font-sans); outline: none; font-size: 1rem;">
+                </div>
+                
+                <!-- Skills -->
+                <div style="grid-column: span 2;">
+                    <label for="skills" style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-main);">Key Skills <span style="color: var(--danger);">*</span></label>
+                    <textarea id="skills" name="skills" required placeholder="e.g. Python, React, System Design, AWS..." rows="3"
+                        style="width: 100%; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: rgba(0,0,0,0.3); color: white; font-family: var(--font-sans); outline: none; resize: vertical; font-size: 1rem;"></textarea>
+                    <small style="color: var(--text-muted); display: block; margin-top: 6px;">Separate skills with commas.</small>
+                </div>
+                
+                <!-- Experience -->
+                <div style="grid-column: span 2;">
+                    <label for="experience" style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-main);">Experience Level <span style="color: var(--danger);">*</span></label>
+                    <select id="experience" name="experience" required
+                        style="width: 100%; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: rgba(0,0,0,0.3); color: white; font-family: var(--font-sans); outline: none; font-size: 1rem; appearance: none;">
+                        <option value="Fresher" style="background: var(--bg-main);">Fresher (0-1 years)</option>
+                        <option value="Junior" style="background: var(--bg-main);">Junior (1-3 years)</option>
+                        <option value="Mid-Level" style="background: var(--bg-main);">Mid-Level (3-5 years)</option>
+                        <option value="Senior" style="background: var(--bg-main);">Senior (5+ years)</option>
+                        <option value="Lead/Manager" style="background: var(--bg-main);">Lead/Manager</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <button type="submit" id="start-btn" class="btn btn-primary" style="font-size: 1.2rem; padding: 16px 40px; border-radius: var(--radius-full);">
+                    <i class="fa-solid fa-play" style="margin-right: 8px;"></i> Start Mock Interview
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+async function startInterview(e) {
+    e.preventDefault();
+    const btn = document.getElementById('start-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Preparing Agent...';
+    
+    const payload = {
+        job_role: document.getElementById('job_role').value,
+        skills: document.getElementById('skills').value,
+        experience: document.getElementById('experience').value
+    };
+    
+    try {
+        const res = await fetch("{{ url_for('interview.start') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        
+        if(data.success) {
+            window.location.href = data.redirect;
+        } else {
+            alert(data.message || 'Error starting interview');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-play" style="margin-right: 8px;"></i> Start Mock Interview';
+        }
+    } catch(err) {
+        console.error(err);
+        alert('A network error occurred.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-play" style="margin-right: 8px;"></i> Start Mock Interview';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Interview History - AI Interview Agent{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <h2><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-right: 12px;"></i>Your Interview History</h2>
+        <a href="{{ url_for('interview.setup') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Interview</a>
+    </div>
+    
+    {% if sessions %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+            {% for session in sessions %}
+                <div class="glass-card fade-in-up" style="position: relative; overflow: hidden; padding-bottom: 70px;">
+                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: {% if session.status == 'completed' %}var(--success){% else %}var(--warning){% endif %};"></div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                        <h3 style="margin: 0; font-size: 1.25rem;">{{ session.job_role }}</h3>
+                        <span style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: var(--radius-sm); font-size: 0.8rem;">
+                            {{ session.difficulty | capitalize }}
+                        </span>
+                    </div>
+                    
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 8px;">
+                        <i class="fa-solid fa-calendar"></i> {{ session.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+                        <i class="fa-solid fa-briefcase"></i> {{ session.experience_level }}
+                    </p>
+                    
+                    <div style="position: absolute; bottom: 24px; left: 24px; right: 24px;">
+                        {% if session.status == 'completed' %}
+                            <a href="{{ url_for('report.view', session_id=session.id) }}" class="btn btn-outline" style="width: 100%; border-color: var(--success); color: var(--success);">View Report</a>
+                        {% else %}
+                            <a href="{{ url_for('interview.chat', session_id=session.id) }}" class="btn btn-primary" style="width: 100%;">Resume Interview</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass-panel" style="padding: 60px 20px; text-align: center;">
+            <i class="fa-solid fa-folder-open" style="font-size: 48px; color: var(--text-muted); margin-bottom: 16px;"></i>
+            <h3 style="margin-bottom: 8px;">No Interviews Yet</h3>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">You haven't taken any mock interviews. Ready to test your skills?</p>
+            <a href="{{ url_for('interview.setup') }}" class="btn btn-primary">Start Your First Interview</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
